@@ -28,6 +28,12 @@ pub enum NetworkRequest {
         date: NaiveDate,
         stat_type: StatType,
     },
+    FantasyTrendStats {
+        start_date: NaiveDate,
+        end_date: NaiveDate,
+        group: StatGroup,
+        window_days: u8,
+    },
     PlayerProfile {
         player_id: u64,
         group: StatGroup,
@@ -62,6 +68,11 @@ pub enum NetworkResponse {
     },
     StatsLoaded {
         stats: StatsResponse,
+    },
+    FantasyTrendStatsLoaded {
+        stats: StatsResponse,
+        group: StatGroup,
+        window_days: u8,
     },
     PlayerProfileLoaded {
         data: PeopleResponse,

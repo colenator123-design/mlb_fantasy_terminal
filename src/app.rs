@@ -1,10 +1,12 @@
 use crate::state::app_settings::AppSettings;
 use crate::state::app_state::AppState;
 use chrono::{NaiveDate, ParseError, Utc};
+use mlbt_api::client::StatGroup;
 use mlbt_api::live::LiveResponse;
 use mlbt_api::player::PeopleResponse;
 use mlbt_api::schedule::ScheduleResponse;
 use mlbt_api::season::GameType;
+use mlbt_api::stats::StatsResponse;
 use mlbt_api::team::{RosterResponse, RosterType, TransactionsResponse};
 use mlbt_api::win_probability::WinProbabilityResponse;
 
@@ -15,6 +17,7 @@ pub enum MenuItem {
     Gameday,
     Stats,
     Standings,
+    Fantasy,
     Help,
     DatePicker,
 }
@@ -45,6 +48,7 @@ impl App {
     fn configure(&mut self) {
         self.set_all_datepickers_to_today();
         self.state.standings.favorite_team = self.settings.favorite_team;
+        self.state.fantasy.apply_settings(&self.settings);
 
         // override log level if set
         if let Some(level) = self.settings.log_level {
@@ -68,6 +72,7 @@ impl App {
     pub fn update_schedule(&mut self, schedule: &ScheduleResponse) -> Option<u64> {
         let old_game_id = self.state.gameday.current_game_id();
         self.state.schedule.update(&self.settings, schedule);
+        self.state.fantasy.update_schedule(&self.settings, schedule);
         let selected = self.state.schedule.get_selected_game_opt();
 
         // reset data based on the currently selected game
@@ -94,6 +99,7 @@ impl App {
             self.state
                 .box_score
                 .update(live_data, &self.state.gameday.game.players);
+            self.state.fantasy.update_live_data(&self.settings, live_data);
 
             // only reset the scroll state if on the scoreboard tab. this will reset when a new game
             // is selected or the data refreshes. don't reset the scroll in Gameday because that
@@ -102,6 +108,17 @@ impl App {
                 self.state.box_score.reset_scroll();
             }
         }
+    }
+
+    pub fn update_fantasy_trends(
+        &mut self,
+        stats: &StatsResponse,
+        group: StatGroup,
+        window_days: u8,
+    ) {
+        self.state
+            .fantasy
+            .update_trends(&self.settings, stats, group, window_days);
     }
 
     pub fn update_tab(&mut self, next: MenuItem) {

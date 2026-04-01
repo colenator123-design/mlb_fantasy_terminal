@@ -1,414 +1,342 @@
-# mlbt
+# mlbt Fantasy Fork
 
-[![CI](https://github.com/mlb-rs/mlbt/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/mlb-rs/mlbt/actions/workflows/ci.yml)
-[![dependency status](https://deps.rs/repo/github/mlb-rs/mlbt/status.svg)](https://deps.rs/repo/github/mlb-rs/mlbt)
-[![Built With Ratatui](https://ratatui.rs/built-with-ratatui/badge.svg)](https://ratatui.rs/)
+`mlbt` is a terminal UI for MLB data. This fork keeps the original scoreboard, gameday, stats, standings, team pages, and player pages, and adds a fantasy-focused dashboard on top.
 
-mlb.com in your terminal. Gameday, scores, stats, standings, teams, and player
-profiles. Powered by MLB's Stats API, check today's games or dig through decades
-of historical information. Go beyond the broadcast and nerd out with win
-probability, leverage index, exit velo, and more.
+It is built for a simple workflow:
 
-<img src="https://github.com/user-attachments/assets/1c11e22b-df11-46df-8774-5783b77def84" alt="Demo showing the Schedule, Gameday, Stats, and Standings."/>
+- open the app in your terminal
+- check your roster and tracked teams
+- scan trends, alerts, and matchup notes
+- make faster fantasy lineup decisions
 
-## Table of Contents
+## What This Fork Adds
 
-- [Installation](#installation)
-    - [Cargo](#cargo)
-    - [Homebrew](#homebrew)
-    - [Binaries](#binaries)
-    - [Docker](#docker)
-- [Features](#features)
-- [Usage](#usage)
-    - [Scoreboard](#scoreboard)
-    - [Gameday](#gameday)
-    - [Stats](#stats)
-    - [Standings](#standings)
-    - [Team Page](#team-page)
-    - [Player Profile](#player-profile)
-    - [Date Picker](#date-picker)
-    - [Help](#help)
-- [Config](#config)
-- [Shout out](#shout-out)
-- [Copyright Notice](#copyright-notice)
-- [License](#license)
+Compared with upstream `mlb-rs/mlbt`, this fork adds a new `Fantasy` tab with:
+
+- fantasy watchlist from config
+- tracked teams overview
+- `all` / `active today` filtering
+- `all roles` / `hitters` / `pitchers` filtering
+- 7 / 15 / 30 day trend summaries
+- start/sit hints
+- matchup hints
+- in-app fantasy alerts
+- closer / save-chance style bullpen heuristics
+
+## Core Features
+
+The app now has five main tabs:
+
+- `Scoreboard`: daily schedule, scores, box score, probable pitchers, win probability
+- `Gameday`: pitch-by-pitch game view, strike zone, at-bat navigation, hit quality, leverage
+- `Stats`: hitting and pitching stats for players or teams, sorting, fuzzy search, date ranges
+- `Standings`: division and league standings, team page entry point
+- `Fantasy`: your tracked roster, tracked teams, trends, alerts, start/sit context
 
 ## Installation
 
-### Cargo
+### 1. Install Rust
 
-Install a pre-built binary using [cargo-binstall](https://github.com/cargo-bins/cargo-binstall):
-
-```bash
-cargo binstall mlbt
-```
-
-Or build from source:
+If `cargo` is not installed yet:
 
 ```bash
-cargo install mlbt
+curl https://sh.rustup.rs -sSf | sh
+source "$HOME/.cargo/env"
 ```
 
-### Homebrew
+Verify it:
 
 ```bash
-brew tap mlb-rs/mlbt
-brew install mlbt
+cargo --version
+rustc --version
 ```
 
-To update to the latest version:
+### 2. Run This Project
+
+From the project directory:
 
 ```bash
-brew upgrade mlbt
+cd /Users/caita/mlb
+source "$HOME/.cargo/env"
+cargo run
 ```
 
-### Binaries
-
-macOS, Linux, and Windows binaries are available on the
-[releases](https://github.com/mlb-rs/mlbt/releases) page.
-
-| Platform               | Target                          |
-|------------------------|---------------------------------|
-| macOS (Apple Silicon)  | `aarch64-apple-darwin`          |
-| macOS (Intel)          | `x86_64-apple-darwin`           |
-| Linux (x86_64)         | `x86_64-unknown-linux-gnu`      |
-| Linux (x86_64, static) | `x86_64-unknown-linux-musl`     |
-| Linux (ARM64)          | `aarch64-unknown-linux-gnu`     |
-| Linux (ARM64, static)  | `aarch64-unknown-linux-musl`    |
-| Linux (ARMv7)          | `armv7-unknown-linux-gnueabihf` |
-| Windows (x86_64)       | `x86_64-pc-windows-msvc`        |
-
-`.deb` and `.rpm` packages are also available for Linux x86_64 and ARM64.
-
-### Docker
-
-`mlbt` publishes docker images on [ghcr](https://github.com/mlb-rs/mlbt/pkgs/container/mlbt).
+If you want a compiled binary first:
 
 ```bash
-docker run -it --rm --name mlbt ghcr.io/mlb-rs/mlbt
+cd /Users/caita/mlb
+source "$HOME/.cargo/env"
+cargo build
+./target/debug/mlbt
 ```
 
-`mlbt` follows [semver](https://semver.org/) practices.
-You can execute individual releases explicitly.
+## Everyday Usage
+
+Open the app:
 
 ```bash
-docker run -it --rm --name mlbt ghcr.io/mlb-rs/mlbt:v0.2.0
+cargo run
 ```
 
-Alternatively build the `mlbt` image with:
+Then use:
 
-```bash
-docker build -t mlbt .
-```
+- `1` for `Scoreboard`
+- `2` for `Gameday`
+- `3` for `Stats`
+- `4` for `Standings`
+- `5` for `Fantasy`
+- `q` to quit
+- `?` to open help
 
-Execute `mlbt` within the container with:
+## Fantasy Tab
 
-```bash
-docker run -it --rm --name mlbt mlbt:latest
-```
+Press `5` to open the fantasy dashboard.
 
-## Features
+The current fantasy view includes:
 
-- scoreboard and box score
-    - sorted by favorite team
-    - full box score
-    - probable pitchers for upcoming games
-    - win probability graph
-    - selectable date
+- tracked team cards for today's games
+- watchlist table for your roster
+- player detail panel
+- trend summaries
+- alerts panel
+- start/sit hints
+- matchup hints
 
-- gameday
-    - pitch display
-    - batter strike zone with heat map coloring
-    - selectable at bats (view the pitches and outcome of any at bat in the game)
-    - hit stats: exit velocity, launch angle, distance
-    - ABS challenge information for 2026+ games
-    - leverage index and win probability change per at bat
+### Fantasy Keybindings
 
-- pitching and hitting stats
-    - player stats
-    - team stats
-    - sorting
-    - fuzzy search for players and teams
-    - selectable date
+| Key | Action |
+|---|---|
+| `5` | open Fantasy tab |
+| `j` / `↓` | move down in watchlist |
+| `k` / `↑` | move up in watchlist |
+| `Tab` / `→` | next fantasy section |
+| `←` | previous fantasy section |
+| `f` | toggle `all` / `active today` |
+| `r` | toggle `all roles` / `hitters` / `pitchers` |
 
-- standings
-    - sorted by favorite team
-    - division/league view
-    - selectable date
+### Fantasy Alerts
 
-- team page
-    - roster (active and 40-man)
-    - schedule with calendar view
-    - recent transactions
+The fantasy tab can surface in-app alerts such as:
 
-- player profile
-    - player bio
-    - career stats
-    - recent games
+- lineup-related context
+- scoring plays
+- home runs
+- stolen bases
+- pitching changes
+- closer-watch style leverage spots
+- save-chance openings
 
-- configuration
-    - favorite team
-    - time zone
+These alerts update while the app is open and receiving fresh game data.
 
-## Usage
-
-After installing, run `mlbt` from your terminal to open the program.
-
-Press `q` to exit at any time.
-
-### Tabs
-
-There are four main tabs.
-
-- Scoreboard
-- Gameday
-- Stats
-- Standings
-
-Press `f` for full screen mode to hide the tab bar.
+## Other Tabs
 
 ### Scoreboard
 
-Press `1` to activate this tab.
+Press `1`.
 
-| Key                 | Description                                            |
-|---------------------|--------------------------------------------------------|
-| `j` / `↓`           | move down                                              |
-| `k` / `↑`           | move up                                                |
-| `Enter`             | view current game in Gameday                           |
-| `:`                 | activate date picker (see [Date Picker](#date-picker)) |
-| `w`                 | toggle win probability graph                           |
-| `h`                 | switch to home team in box score                       |
-| `a`                 | switch to away team in box score                       |
-| `Shift` +  `j`/ `↓` | scroll box score down                                  |
-| `Shift` +  `k`/ `↑` | scroll box score up                                    |
+| Key | Action |
+|---|---|
+| `j` / `↓` | move down |
+| `k` / `↑` | move up |
+| `Enter` | open selected game in Gameday |
+| `:` | open date picker |
+| `w` | toggle win probability |
+| `h` | view home team box score |
+| `a` | view away team box score |
+| `Shift + j` / `↓` | scroll box score down |
+| `Shift + k` / `↑` | scroll box score up |
 
 ### Gameday
 
-Press `2` to activate this tab.
+Press `2`.
 
-By default, the `info` and `pitches` panes are shown. However, each pane can be
-toggled on and off using:
-
-| Key | Description                  |
-|-----|------------------------------|
-| `i` | info pane                    |
-| `p` | pitches pane                 |
-| `b` | box score pane               |
-| `w` | toggle win probability graph |
-
-To view different at bats in the game, use:
-
-| Key       | Description                                    |
-|-----------|------------------------------------------------|
-| `j` / `↓` | move to previous at bat                        |
-| `k` / `↑` | move to next at bat                            |
-| `l`       | move to the "live" at bat, or latest available |
-| `s`       | move to first at bat of the game               |
-
-To interact with the box score, use:
-
-| Key                 | Description                      |
-|---------------------|----------------------------------|
-| `h`                 | switch to home team in box score |
-| `a`                 | switch to away team in box score |
-| `Shift` +  `j`/ `↓` | scroll box score down            |
-| `Shift` +  `k`/ `↑` | scroll box score up              |
+| Key | Action |
+|---|---|
+| `i` | toggle info pane |
+| `p` | toggle pitches pane |
+| `b` | toggle box score pane |
+| `w` | toggle win probability |
+| `j` / `↓` | previous at bat |
+| `k` / `↑` | next at bat |
+| `l` | jump to live at bat |
+| `s` | jump to first at bat |
+| `h` | view home team box score |
+| `a` | view away team box score |
+| `Shift + j` / `↓` | scroll box score down |
+| `Shift + k` / `↑` | scroll box score up |
 
 ### Stats
 
-Press `3` to activate this tab.
+Press `3`.
 
-Inside the stats tab there are two panes: *stats table* and *options*. The stats
-table is used for selecting players/teams and searching. The options pane is
-used for sorting the stats and toggling columns on/off.
-
-| Key                 | Description                                            |
-|---------------------|--------------------------------------------------------|
-| `←` / `→` / `Tab`   | switch between stats table and options pane            |
-| `j` / `↓`           | move down in active pane                               |
-| `k` / `↑`           | move up in active pane                                 |
-| `Shift` + `j` / `↓` | page down in stats table                               |
-| `Shift` + `k` / `↑` | page up in stats table                                 |
-| `:`                 | activate date picker (see [Date Picker](#date-picker)) |
-
-You can switch between `pitching` and `hitting` stats and filter based on `team`
-or `player` using:
-
-| Key | Description |
-|-----|-------------|
-| `p` | pitching    |
-| `h` | hitting     |
-| `t` | team        |
-| `l` | player      |
-
-#### Search
-
-You can fuzzy search for a player or team in the stats table using:
-
-| Key          | Description                |
-|--------------|----------------------------|
-| `Ctrl` + `f` | activate fuzzy search      |
-| `Enter`      | finish fuzzy search        |
-| `Esc`        | clear fuzzy search results |
-
-While the stats table is active, press `Enter` to view a
-[player profile](#player-profile) or a [team page](#team-page).
-
-#### Stats Options
-
-The stats options pane can be turned on/off with `o`.
-
-Within each stat group (pitching or hitting) you can toggle the display of
-individual stat columns by selecting the stat with `Enter`. To sort the stats by
-a column, you can press `s`. To flip the sort order from ascending to descending
-or vice versa press `s` again.
-
-| Key     | Description                           |
-|---------|---------------------------------------|
-| `Enter` | toggle stat column                    |
-| `s`     | sort by the currently selected column |
-| `o`     | toggle options pane                   |
-
-> If your terminal is too small to display all columns, they will be turned off
-> starting from the right side.
+| Key | Action |
+|---|---|
+| `h` | hitting stats |
+| `p` | pitching stats |
+| `t` | team stats |
+| `l` | player stats |
+| `←` / `→` / `Tab` | switch pane |
+| `j` / `↓` | move down |
+| `k` / `↑` | move up |
+| `Shift + j` / `↓` | page down |
+| `Shift + k` / `↑` | page up |
+| `Enter` | open selected player or team |
+| `:` | open date picker |
+| `Ctrl + f` | fuzzy search |
+| `o` | toggle options pane |
+| `s` | sort by selected stat |
 
 ### Standings
 
-Press `4` to activate this tab.
+Press `4`.
 
-| Key       | Description                                            |
-|-----------|--------------------------------------------------------|
-| `j` / `↓` | move down                                              |
-| `k` / `↑` | move up                                                |
-| `Enter`   | view [team page](#team-page)                           |
-| `:`       | activate date picker (see [Date Picker](#date-picker)) |
-| `l`       | toggle division/league view                            |
-
-### Player Profile
-
-The player profile shows a player's career stats and recent games. It can be
-opened from [Stats](#stats) or from a [team page](#team-page) roster by pressing
-`Enter`.
-
-| Key                 | Description          |
-|---------------------|----------------------|
-| `s`                 | toggle stat category |
-| `j` / `↓`           | scroll down          |
-| `k` / `↑`           | scroll up            |
-| `Shift` + `j` / `↓` | page down            |
-| `Shift` + `k` / `↑` | page up              |
-| `Esc`               | close profile        |
+| Key | Action |
+|---|---|
+| `j` / `↓` | move down |
+| `k` / `↑` | move up |
+| `Enter` | open team page |
+| `:` | open date picker |
+| `l` | toggle division / league view |
 
 ### Team Page
 
-The team page shows a team's roster, schedule, and recent transactions. It can
-be opened from [Standings](#standings) or from [Stats](#stats) by pressing
-`Enter`.
+Open from `Stats` or `Standings` with `Enter`.
 
-| Key                 | Description                                        |
-|---------------------|----------------------------------------------------|
-| `←` / `→` / `Tab`   | switch section                                     |
-| `j` / `↓`           | move down                                          |
-| `k` / `↑`           | move up                                            |
-| `Shift` + `j` / `↓` | page down                                          |
-| `Shift` + `k` / `↑` | page up                                            |
-| `c`                 | toggle calendar                                    |
-| `r`                 | toggle roster type                                 |
-| `Enter`             | view [player profile](#player-profile) from roster |
-| `Esc`               | close team page                                    |
+| Key | Action |
+|---|---|
+| `←` / `→` / `Tab` | switch section |
+| `j` / `↓` | move down |
+| `k` / `↑` | move up |
+| `Shift + j` / `↓` | page down |
+| `Shift + k` / `↑` | page up |
+| `c` | toggle calendar |
+| `r` | toggle roster type |
+| `Enter` | open player profile |
+| `Esc` | close team page |
+
+### Player Profile
+
+Open from `Stats` or a team roster with `Enter`.
+
+| Key | Action |
+|---|---|
+| `s` | toggle stat category |
+| `j` / `↓` | scroll down |
+| `k` / `↑` | scroll up |
+| `Shift + j` / `↓` | page down |
+| `Shift + k` / `↑` | page up |
+| `Esc` | close profile |
 
 ### Date Picker
 
-With the date picker active, input a date in the form of `YYYY-MM-DD`, or use
-the `left`/`right` arrow keys, and press `Enter`.
+Use `:` from tabs that support date navigation.
 
-| Key           | Description                     |
-|---------------|---------------------------------|
-| `←` / `→`     | use arrow keys to navigate date |
-| `Enter`       | confirm the selected date       |
-| `Esc`         | cancel selection                |
-| `today` / `t` | go back to the current day      |
-
-> Note that each tab has its own date, i.e. if you're viewing older stats or
-> standings, the schedule can be the current date.
-
-### Help
-
-Press `?` from any tab to open the help page.
-
-| Key                 | Description    |
-|---------------------|----------------|
-| `j` / `↓`           | move down      |
-| `k` / `↑`           | move up        |
-| `Shift` + `j` / `↓` | page down      |
-| `Shift` + `k` / `↑` | page up        |
-| `Esc`               | close help box |
-| `"`                 | display logs   |
+| Key | Action |
+|---|---|
+| `←` / `→` | move date |
+| `Enter` | confirm date |
+| `Esc` | cancel |
+| `t` or `today` | return to today |
 
 ## Config
 
-You can configure the TUI with the toml file located at your users' home
-directory. For a user named `Alice` this would be:
+The app reads `mlbt.toml` from the standard config directory:
 
-- Linux:   `/home/alice/.config/mlbt/mlbt.toml`
-- Windows: `C:\Users\Alice\AppData\Roaming\mlbt\mlbt.toml`
-- macOS:   `/Users/Alice/Library/Application Support/mlbt/mlbt.toml`
+- Linux: `/home/<user>/.config/mlbt/mlbt.toml`
+- macOS: `/Users/<user>/Library/Application Support/mlbt/mlbt.toml`
+- Windows: `C:\Users\<user>\AppData\Roaming\mlbt\mlbt.toml`
 
-> You can see the path for your user in the `Help` page.
+On your machine, that is:
 
-### Available settings
+- `/Users/caita/Library/Application Support/mlbt/mlbt.toml`
 
-- `favorite_team`: This will make that team always show up first in the schedule
-  if they have a game that day and be highlighted in the standings.
-  See [here](https://github.com/mlb-rs/mlbt/blob/main/src/components/constants.rs#L83)
-  for options (note: use the full name and not the short name).
-- `timezone`: This will change the time zone of the start time for the games in
-  the schedule. The default is `US/Pacific`. Some common options are:
-    * `US/Pacific`
-    * `US/Mountain`
-    * `US/Central`
-    * `US/Eastern`
-    * For the full list
-      see [here](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
-- `log_level`: Set the log level to be displayed. If not present, `error` level
-  is used. Use a lowercase word, e.g. `debug`.
-  See [here](https://github.com/mlb-rs/mlbt/blob/main/src/config.rs#L16)
-  for the options.
+### Supported Settings
 
-### Example config
+- `favorite_team`
+- `timezone`
+- `log_level`
+- `tracked_players`
+- `tracked_teams`
+- `alert_preferences`
+
+### Example Config
 
 ```toml
-# See https://github.com/mlb-rs/mlbt#config for options
+# Optional upstream settings
 favorite_team = "Chicago Cubs"
-timezone = "US/Pacific"
+timezone = "America/Los_Angeles"
 log_level = "error"
+
+[[tracked_players]]
+name = "Ronald Acuna Jr."
+team = "Atlanta Braves"
+role = "OF"
+notes = "Fantasy starter"
+
+[[tracked_players]]
+name = "Yoshinobu Yamamoto"
+team = "Los Angeles Dodgers"
+role = "SP"
+notes = "Watch ratios and strikeouts"
+
+[[tracked_teams]]
+name = "Los Angeles Dodgers"
+priority = 1
+
+[[tracked_teams]]
+name = "Atlanta Braves"
+priority = 2
+
+[alert_preferences]
+lineups = true
+scoring_plays = true
+closer_changes = true
+player_milestones = true
 ```
 
-## Shout out
+### Editing Your Roster
 
-This was originally built with the
-wonderful [tui-rs](https://github.com/fdehau/tui-rs). It is now using the also
-wonderful fork, [ratatui](https://github.com/ratatui/ratatui).
+Add or remove entries under:
 
-These TUIs were extremely helpful:
-[spotify-tui](https://github.com/Rigellute/spotify-tui),
-[tickrs](https://github.com/tarkah/tickrs),
-[bottom](https://github.com/ClementTsang/bottom).
+- `[[tracked_players]]` for players
+- `[[tracked_teams]]` for teams
 
-A reference MLB stats API client by
-[toddrob99](https://github.com/toddrob99/MLB-StatsAPI) helped make up for the
-lack of API documentation.
+Then restart the app:
 
-## Copyright Notice
+```bash
+cargo run
+```
 
-The data used in this application is supplied by the MLB's Stats API. Use of
-this data is subject to the license posted here:
-http://gdx.mlb.com/components/copyright.txt.
+## Does It Update Automatically?
 
-This application and its author are not affiliated with the MLB.
+Yes, while the app is open.
+
+- On startup it fetches fresh MLB data
+- While running, the existing refresh loop keeps schedule and live game data moving
+- The Fantasy tab uses that same live and schedule data for alerts and today context
+
+It does not currently run as a background service when the app is closed.
+
+## Verification
+
+This fork has been verified locally with:
+
+```bash
+cargo test
+```
+
+Current result:
+
+- `31 passed; 0 failed`
 
 ## License
 
-This project is under the
-[MIT License](https://github.com/mlb-rs/mlbt/blob/main/LICENSE).
+This project remains under the [MIT License](LICENSE).
+
+## Copyright Notice
+
+The data used in this application is supplied by MLB's Stats API. Use of that data is subject to MLB's terms and copyright notice:
+
+http://gdx.mlb.com/components/copyright.txt
+
+This application and its author are not affiliated with MLB.

@@ -66,6 +66,15 @@ const STANDINGS_DOCS: &[&[&str; 2]; 6] = &[
     &["Select date", ":"],
     &["Toggle division/league", "l"],
 ];
+const FANTASY_DOCS: &[&[&str; 2]; 7] = &[
+    &["Fantasy", "5"],
+    &["Move down", "j/↓"],
+    &["Move up", "k/↑"],
+    &["Toggle filter", "f"],
+    &["Toggle role filter", "r"],
+    &["Next section", "Tab/→"],
+    &["Previous section", "←"],
+];
 const TEAM_PAGE_DOCS: &[&[&str; 2]; 10] = &[
     &["Team Page", " "],
     &[" Switch section", "←/→/Tab"],
@@ -235,11 +244,21 @@ fn build_docs(active_tab: MenuItem) -> Vec<&'static [&'static str; 2]> {
         }
         MenuItem::Standings => {
             docs.extend_from_slice(STANDINGS_DOCS);
+            docs.extend_from_slice(FANTASY_DOCS);
             docs.extend_from_slice(TEAM_PAGE_DOCS);
             docs.extend_from_slice(PLAYER_PROFILE_DOCS);
             docs.extend_from_slice(SCOREBOARD_DOCS);
             docs.extend_from_slice(GAMEDAY_DOCS);
             docs.extend_from_slice(STATS_DOCS);
+        }
+        MenuItem::Fantasy => {
+            docs.extend_from_slice(FANTASY_DOCS);
+            docs.extend_from_slice(SCOREBOARD_DOCS);
+            docs.extend_from_slice(GAMEDAY_DOCS);
+            docs.extend_from_slice(STATS_DOCS);
+            docs.extend_from_slice(STANDINGS_DOCS);
+            docs.extend_from_slice(TEAM_PAGE_DOCS);
+            docs.extend_from_slice(PLAYER_PROFILE_DOCS);
         }
         // everything else uses the default order
         _ => {
@@ -247,6 +266,7 @@ fn build_docs(active_tab: MenuItem) -> Vec<&'static [&'static str; 2]> {
             docs.extend_from_slice(GAMEDAY_DOCS);
             docs.extend_from_slice(STATS_DOCS);
             docs.extend_from_slice(STANDINGS_DOCS);
+            docs.extend_from_slice(FANTASY_DOCS);
             docs.extend_from_slice(TEAM_PAGE_DOCS);
             docs.extend_from_slice(PLAYER_PROFILE_DOCS);
         }

@@ -250,6 +250,25 @@ impl MLBApi {
         self.get(url).await
     }
 
+    pub async fn get_player_stats_in_range(
+        &self,
+        group: StatGroup,
+        start_date: NaiveDate,
+        end_date: NaiveDate,
+    ) -> ApiResult<StatsResponse> {
+        let sort = group.default_sort_stat();
+        let url = format!(
+            "{}v1/stats?sportId=1&stats=byDateRange&season={}&startDate={}&endDate={}&group={}&limit=3000&sortStat={}&order=desc&playerPool=ALL",
+            self.base_url,
+            end_date.year(),
+            start_date.format("%Y-%m-%d"),
+            end_date.format("%Y-%m-%d"),
+            group,
+            sort
+        );
+        self.get(url).await
+    }
+
     /// Fetch player bio and all stats in a single hydrated call.
     pub async fn get_player_profile(
         &self,

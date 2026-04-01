@@ -10,6 +10,7 @@ use crate::components::debug::DebugInfo;
 use crate::state::network::{ERROR_CHAR, LoadingState};
 use crate::ui::boxscore::TeamBatterBoxscoreWidget;
 use crate::ui::date_selector::DateSelectorWidget;
+use crate::ui::fantasy::FantasyWidget;
 use crate::ui::gameday::gameday_widget::GamedayWidget;
 use crate::ui::gameday::win_probability::WinProbabilityWidget;
 use crate::ui::help::HelpWidget;
@@ -24,7 +25,7 @@ use crate::ui::standings::StandingsWidget;
 use crate::ui::stats::{STATS_OPTIONS_WIDTH, StatsDataWidget, StatsOptionsWidget};
 use crate::ui::team_page::TeamPageWidget;
 
-static TABS: &[&str; 4] = &["Scoreboard", "Gameday", "Stats", "Standings"];
+static TABS: &[&str; 5] = &["Scoreboard", "Gameday", "Stats", "Standings", "Fantasy"];
 
 pub fn draw<B>(terminal: &mut Terminal<B>, app: &mut App, is_loading: LoadingState)
 where
@@ -59,6 +60,7 @@ where
                 MenuItem::Gameday => draw_gameday(f, main_layout.main, app),
                 MenuItem::Stats => draw_stats(f, main_layout.main, app),
                 MenuItem::Standings => draw_standings(f, main_layout.main, app),
+                MenuItem::Fantasy => draw_fantasy(f, main_layout.main, app),
                 MenuItem::Help => draw_help(f, f.area(), app),
             }
             if app.state.debug_state == DebugState::On {
@@ -131,7 +133,7 @@ fn draw_tabs(f: &mut Frame, top_bar: &[Rect], app: &App) {
             // underline the active tab
             Style::default().add_modifier(Modifier::UNDERLINED),
         )
-        .select(app.state.active_tab as usize)
+        .select(tab_index(app))
         .style(style);
     f.render_widget(tabs, top_bar[0]);
 
@@ -145,6 +147,24 @@ fn draw_tabs(f: &mut Frame, top_bar: &[Rect], app: &App) {
         )
         .style(style);
     f.render_widget(help, top_bar[1]);
+}
+
+fn tab_index(app: &App) -> usize {
+    match app.state.active_tab {
+        MenuItem::Scoreboard => 0,
+        MenuItem::Gameday => 1,
+        MenuItem::Stats => 2,
+        MenuItem::Standings => 3,
+        MenuItem::Fantasy => 4,
+        MenuItem::Help | MenuItem::DatePicker => match app.state.previous_tab {
+            MenuItem::Scoreboard => 0,
+            MenuItem::Gameday => 1,
+            MenuItem::Stats => 2,
+            MenuItem::Standings => 3,
+            MenuItem::Fantasy => 4,
+            _ => 0,
+        },
+    }
 }
 
 fn draw_scoreboard(f: &mut Frame, rect: Rect, app: &mut App) {
@@ -297,6 +317,10 @@ fn draw_standings(f: &mut Frame, rect: Rect, app: &mut App) {
         return;
     }
     f.render_stateful_widget(StandingsWidget {}, rect, &mut app.state.standings);
+}
+
+fn draw_fantasy(f: &mut Frame, rect: Rect, app: &mut App) {
+    f.render_stateful_widget(FantasyWidget {}, rect, &mut app.state.fantasy);
 }
 
 fn draw_win_probability(f: &mut Frame, rect: Rect, app: &mut App) {

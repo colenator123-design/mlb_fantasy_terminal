@@ -184,6 +184,15 @@ pub async fn handle_key_bindings(
         (MenuItem::Standings, KeyCode::Enter, _) => load_team(guard, network_requests).await,
         (MenuItem::Standings, Char(':'), _) => guard.update_tab(MenuItem::DatePicker),
 
+        (MenuItem::Fantasy, Char('j') | KeyCode::Down, _) => guard.state.fantasy.next(),
+        (MenuItem::Fantasy, Char('k') | KeyCode::Up, _) => guard.state.fantasy.previous(),
+        (MenuItem::Fantasy, Char('f'), _) => guard.state.fantasy.toggle_filter(),
+        (MenuItem::Fantasy, Char('r'), _) => guard.state.fantasy.toggle_role_filter(),
+        (MenuItem::Fantasy, KeyCode::Tab | KeyCode::Right, _) => {
+            guard.state.fantasy.next_section()
+        }
+        (MenuItem::Fantasy, KeyCode::Left, _) => guard.state.fantasy.previous_section(),
+
         (MenuItem::Gameday, Char('i'), _) => guard.state.gameday.toggle_info(),
         (MenuItem::Gameday, Char('p'), _) => guard.state.gameday.toggle_at_bat(),
         (MenuItem::Gameday, Char('b'), _) => guard.state.gameday.toggle_boxscore(),
@@ -348,6 +357,9 @@ async fn handle_global_key(
         (Char('4'), _) => {
             guard.update_tab(MenuItem::Standings);
             load_standings(guard, network_requests).await;
+        }
+        (Char('5'), _) => {
+            guard.update_tab(MenuItem::Fantasy);
         }
         (Char('?'), _) => guard.update_tab(MenuItem::Help),
         (Char('d'), _) => guard.toggle_debug(),

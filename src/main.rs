@@ -10,9 +10,11 @@ use crate::app::App;
 use crate::state::messages::{NetworkRequest, NetworkResponse, UiEvent};
 use crate::state::network::{LoadingState, NetworkWorker};
 use crate::state::refresher::PeriodicRefresher;
+use chrono::Duration;
 use crossterm::event::{self as crossterm_event, Event};
 use crossterm::{cursor, execute, terminal};
 use log::error;
+use mlbt_api::client::StatGroup;
 use std::io::Stdout;
 use std::sync::Arc;
 use std::{io, panic};
@@ -155,6 +157,14 @@ async fn handle_network_response(
             let mut guard = app.lock().await;
             guard.state.stats.update(&stats);
         }
+        NetworkResponse::FantasyTrendStatsLoaded {
+            stats,
+            group,
+            window_days,
+        } => {
+            let mut guard = app.lock().await;
+            guard.update_fantasy_trends(&stats, group, window_days);
+        }
         NetworkResponse::PlayerProfileLoaded { data, game_type } => {
             let mut guard = app.lock().await;
             guard.update_player_profile(data, game_type);
@@ -179,13 +189,19 @@ async fn handle_network_response(
         }
         NetworkResponse::Initialized => {
             // Teams must be loaded before the schedule so international team names resolve.
-            let date = {
+            let (date, has_tracked_players) = {
                 let guard = app.lock().await;
-                guard.state.schedule.date_selector.date
+                (
+                    guard.state.schedule.date_selector.date,
+                    !guard.settings.tracked_players.is_empty(),
+                )
             };
             let _ = network_requests
                 .send(NetworkRequest::Schedule { date })
                 .await;
+            if has_tracked_players {
+                queue_fantasy_trend_requests(date, network_requests).await;
+            }
         }
         NetworkResponse::Error { message } => {
             error!("Network error: {message}");
@@ -193,6 +209,25 @@ async fn handle_network_response(
     }
     // Only redraw if not loading
     !loading.is_loading
+}
+
+async fn queue_fantasy_trend_requests(
+    end_date: chrono::NaiveDate,
+    network_requests: &mpsc::Sender<NetworkRequest>,
+) {
+    for window_days in [7_u8, 15, 30] {
+        let start_date = end_date - Duration::days(i64::from(window_days.saturating_sub(1)));
+        for group in [StatGroup::Hitting, StatGroup::Pitching] {
+            let _ = network_requests
+                .send(NetworkRequest::FantasyTrendStats {
+                    start_date,
+                    end_date,
+                    group,
+                    window_days,
+                })
+                .await;
+        }
+    }
 }
 
 async fn input_handler_task(ui_events: mpsc::Sender<UiEvent>) {

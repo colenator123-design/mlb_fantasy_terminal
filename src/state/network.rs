@@ -64,6 +64,15 @@ impl NetworkWorker {
                 NetworkRequest::Stats { date, stat_type } => {
                     self.handle_load_stats(date, stat_type).await
                 }
+                NetworkRequest::FantasyTrendStats {
+                    start_date,
+                    end_date,
+                    group,
+                    window_days,
+                } => {
+                    self.handle_load_fantasy_trend_stats(start_date, end_date, group, window_days)
+                        .await
+                }
                 NetworkRequest::PlayerProfile {
                     player_id,
                     group,
@@ -145,6 +154,25 @@ impl NetworkWorker {
             }
         }?;
         Ok(NetworkResponse::StatsLoaded { stats })
+    }
+
+    async fn handle_load_fantasy_trend_stats(
+        &self,
+        start_date: NaiveDate,
+        end_date: NaiveDate,
+        group: StatGroup,
+        window_days: u8,
+    ) -> ApiResult<NetworkResponse> {
+        debug!("loading fantasy trend stats for {group} from {start_date} to {end_date}");
+        let stats = self
+            .client
+            .get_player_stats_in_range(group, start_date, end_date)
+            .await?;
+        Ok(NetworkResponse::FantasyTrendStatsLoaded {
+            stats,
+            group,
+            window_days,
+        })
     }
 
     async fn handle_load_player_profile(

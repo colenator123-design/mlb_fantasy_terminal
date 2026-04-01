@@ -115,6 +115,8 @@ pub struct Count {
 #[serde(rename_all = "camelCase")]
 pub struct Details {
     pub description: Option<String>,
+    pub event: Option<String>,
+    pub event_type: Option<String>,
     pub call: Option<CodeDescription>,
     pub ball_color: Option<String>,
     pub trail_color: Option<String>,
@@ -122,6 +124,7 @@ pub struct Details {
     pub is_strike: Option<bool>,
     pub is_ball: Option<bool>,
     pub is_scoring_play: Option<bool>,
+    pub is_out: Option<bool>,
     pub away_score: Option<u8>,
     pub home_score: Option<u8>,
     #[serde(rename = "type")]

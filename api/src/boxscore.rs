@@ -59,6 +59,16 @@ pub struct Player {
     pub batting_order: Option<String>,
     pub stats: TeamStats,
     pub season_stats: TeamStats,
+    pub game_status: Option<GameStatus>,
+}
+
+#[derive(Default, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameStatus {
+    pub is_current_batter: Option<bool>,
+    pub is_current_pitcher: Option<bool>,
+    pub is_on_bench: Option<bool>,
+    pub is_substitute: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

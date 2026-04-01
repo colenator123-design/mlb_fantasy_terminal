@@ -22,9 +22,44 @@ pub enum LogLevel {
     Error,
 }
 
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct TrackedPlayerConfig {
+    pub name: String,
+    pub team: Option<String>,
+    pub role: Option<String>,
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct TrackedTeamConfig {
+    pub name: String,
+    pub priority: Option<u8>,
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AlertPreferencesConfig {
+    pub lineups: bool,
+    pub scoring_plays: bool,
+    pub closer_changes: bool,
+    pub player_milestones: bool,
+}
+
+impl Default for AlertPreferencesConfig {
+    fn default() -> Self {
+        Self {
+            lineups: true,
+            scoring_plays: true,
+            closer_changes: true,
+            player_milestones: true,
+        }
+    }
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 pub struct ConfigFile {
     /// See the `TEAM_NAMES` map in `components/constants.rs` for options.
+    #[serde(default)]
     pub favorite_team: Option<String>,
 
     /// Timezone to display game start times in. Common options are:
@@ -34,11 +69,25 @@ pub struct ConfigFile {
     /// * "US/Eastern"
     ///
     /// For the full list see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
+    #[serde(default)]
     pub timezone: Option<Tz>,
 
     /// Optional log level to use. If not present, the default is `Error`.
     /// Set the level using a lowercase string, e.g. "error".
+    #[serde(default)]
     pub log_level: Option<LogLevel>,
+
+    /// Fantasy watchlist players shown on the Fantasy tab home screen.
+    #[serde(default)]
+    pub tracked_players: Vec<TrackedPlayerConfig>,
+
+    /// Teams to keep near the top of the Fantasy tab.
+    #[serde(default)]
+    pub tracked_teams: Vec<TrackedTeamConfig>,
+
+    /// Which in-app alerts should be highlighted in the Fantasy tab.
+    #[serde(default)]
+    pub alert_preferences: AlertPreferencesConfig,
 }
 
 impl Default for ConfigFile {
@@ -47,6 +96,9 @@ impl Default for ConfigFile {
             favorite_team: None,
             timezone: Some(ConfigFile::DEFAULT_TIMEZONE),
             log_level: None,
+            tracked_players: Vec::new(),
+            tracked_teams: Vec::new(),
+            alert_preferences: AlertPreferencesConfig::default(),
         }
     }
 }
@@ -60,6 +112,9 @@ impl Into<AppSettings> for ConfigFile {
             timezone: self.validate_timezone(),
             timezone_abbreviation: self.get_timezone_abbreviation(),
             log_level: self.validate_log_level(),
+            tracked_players: self.tracked_players,
+            tracked_teams: self.tracked_teams,
+            alert_preferences: self.alert_preferences,
         }
     }
 }
@@ -140,8 +195,27 @@ impl ConfigFile {
     fn generate_config_file(path: &PathBuf) -> anyhow::Result<()> {
         let contents =
             toml::to_string(&ConfigFile::default()).context("could not serialize config")?;
-        let contents =
-            format!("# See https://github.com/mlb-rs/mlbt#config for options\n{contents}");
+        let contents = format!(
+            "# See https://github.com/mlb-rs/mlbt#config for options
+#
+# Fantasy example:
+# [[tracked_players]]
+# name = \"Shohei Ohtani\"
+# team = \"Los Angeles Dodgers\"
+# role = \"Util\"
+# notes = \"Daily lock when healthy\"
+#
+# [[tracked_teams]]
+# name = \"Los Angeles Dodgers\"
+# priority = 1
+#
+# [alert_preferences]
+# lineups = true
+# scoring_plays = true
+# closer_changes = true
+# player_milestones = true
+{contents}"
+        );
         std::fs::write(path, contents).context("could not write config file")
     }
 

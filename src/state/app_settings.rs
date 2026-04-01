@@ -1,5 +1,7 @@
 use crate::components::standings::Team;
-use crate::config::ConfigFile;
+use crate::config::{
+    AlertPreferencesConfig, ConfigFile, TrackedPlayerConfig, TrackedTeamConfig,
+};
 use chrono_tz::Tz;
 use log::{LevelFilter, error};
 
@@ -10,6 +12,9 @@ pub struct AppSettings {
     pub timezone: Tz,
     pub timezone_abbreviation: String,
     pub log_level: Option<LevelFilter>,
+    pub tracked_players: Vec<TrackedPlayerConfig>,
+    pub tracked_teams: Vec<TrackedTeamConfig>,
+    pub alert_preferences: AlertPreferencesConfig,
 }
 
 impl AppSettings {

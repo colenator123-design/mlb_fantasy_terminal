@@ -3,6 +3,7 @@ use crate::components::schedule::ScheduleState;
 use crate::components::standings::StandingsState;
 use crate::state::boxscore::BoxscoreState;
 use crate::state::date_input::DateInput;
+use crate::state::fantasy::FantasyState;
 use crate::state::gameday::GamedayState;
 use crate::state::stats::StatsState;
 use crate::ui::help::HelpState;
@@ -26,6 +27,7 @@ pub struct AppState {
     pub gameday: GamedayState,
     pub box_score: BoxscoreState,
     pub standings: StandingsState,
+    pub fantasy: FantasyState,
     pub stats: StatsState,
     pub help: HelpState,
 }
